@@ -1,8 +1,26 @@
+from pathlib import Path
+
 import pytest
 from django.core.cache import cache
 
 from apps.accounts.models import User
 from apps.catalog.models import Album, Artist, Song
+
+LEGACY_TEST_FILES = {
+    'apps/accounts/test_settings.py', 'apps/accounts/tests.py',
+    'apps/library/tests.py', 'apps/library/test_follow.py', 'apps/library/test_playlist_polish.py',
+    'apps/library/test_player.py', 'apps/catalog/tests.py', 'apps/catalog/test_discovery.py',
+    'apps/catalog/test_covers.py', 'apps/assistant/tests.py', 'apps/assistant/test_playlist_builder.py',
+}
+
+
+@pytest.fixture(autouse=True)
+def _legacy_routes_for_retained_regression_tests(settings, request):
+    # New tests use production routes by default; these historical tests exercise
+    # retained code through a URL configuration that is never deployed.
+    path = Path(request.node.path).relative_to(Path(__file__).parent).as_posix()
+    if path in LEGACY_TEST_FILES:
+        settings.ROOT_URLCONF = 'legacy_test_urls'
 
 
 @pytest.fixture(autouse=True)
