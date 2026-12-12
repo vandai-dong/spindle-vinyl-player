@@ -39,6 +39,17 @@ def test_app_pages_render_for_logged_in_user(logged_in, name):
     assert logged_in.get(reverse(name)).status_code == 200
 
 
+def test_about_and_notifications_explain_available_features(logged_in):
+    home = logged_in.get(reverse('dashboard')).content.decode()
+    assert 'aria-label="About Spindle"' in home
+    assert 'aria-label="Notifications"' not in home
+    about = logged_in.get(reverse('download_app')).content.decode()
+    assert 'Playback is simulated' in about
+    assert 'Download Spotify' not in about
+    notifications = logged_in.get(reverse('notification')).content.decode()
+    assert "Notifications aren't available" in notifications
+
+
 def test_logout_requires_post_and_ends_session(logged_in):
     assert logged_in.get(reverse('logout')).status_code == 405
     assert logged_in.post(reverse('logout')).status_code == 302

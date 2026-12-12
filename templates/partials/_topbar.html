@@ -4,8 +4,7 @@
            placeholder="Search records, artists, songs" aria-label="Search songs and artists" />
   </form>
   <div class="topbar-actions">
-    <a href="{% url 'download_app' %}" class="circle" aria-label="Download app"><i class="fa-solid fa-download"></i></a>
-    <a href="{% url 'notification' %}" class="circle" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a>
+    <a href="{% url 'download_app' %}" class="circle" aria-label="About Spindle" title="About Spindle"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></a>
     <a href="{% url 'settings' %}" class="circle" aria-label="Settings"><i class="fa-solid fa-gear"></i></a>
     <form action="{% url 'logout' %}" method="post">
       {% csrf_token %}
