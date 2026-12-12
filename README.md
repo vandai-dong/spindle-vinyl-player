@@ -1,5 +1,7 @@
 # Spindle (Spotify Simulation App)
 
+> Transition notice: the public account, personal library, discovery and assistant routes are retired while Spindle is rebuilt as an anonymous theme-based playlist generator. The public home is a temporary placeholder. Existing database records are retained; Django administration remains available separately. The historical description below documents the previous application, not the current public experience.
+
 Spindle is a Django web app that simulates parts of a music-streaming service, dressed as a vinyl record shop:
 sign-up / login, a dashboard of top artists and songs, song search, liked songs, playlists (shown as "crates"),
 albums with Side A / Side B track lists, a simulated now-playing bar and an AI chat assistant. It runs on a
