@@ -1,13 +1,14 @@
-"""Public routes for the anonymous Spindle experience."""
+"""Public playlist generator and administrative interface."""
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
-from django.views.generic import TemplateView
+
+from apps.assistant.theme import home
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', TemplateView.as_view(template_name='public/home.html'), name='home'),
+    path('', home, name='home'),
 ]
 
 if settings.DEBUG:
