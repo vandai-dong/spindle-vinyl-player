@@ -8,7 +8,7 @@ pytestmark = pytest.mark.django_db
 def test_public_home_does_not_require_an_account(client):
     response = client.get('/')
     assert response.status_code == 200
-    assert b'Spindle is changing' in response.content
+    assert b'Create my mix' in response.content
     assert b'Log in' not in response.content
 
 
