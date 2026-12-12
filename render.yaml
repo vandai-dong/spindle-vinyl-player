@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: spindle-preview-base
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt gunicorn==23.0.0 && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py import_songs && python manage.py import_artists && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    autoDeployTrigger: 'off'
+    previews:
+      generation: manual
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.preview_settings
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
