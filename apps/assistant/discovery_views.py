@@ -5,7 +5,8 @@ from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
-from .discovery import DiscoveryError, demo_mix, discover
+from .audius import discover
+from .discovery import DiscoveryError, demo_mix
 
 
 @require_POST
@@ -26,7 +27,7 @@ def discover_music(request):
     cache.add(key, 0, 60)
     if cache.incr(key) > 10:
         return JsonResponse({'error': 'Too many requests. Please wait a minute.'}, status=429)
-    if settings.DEBUG and not settings.YOUTUBE_API_KEY:
+    if settings.AUDIUS_DEMO:
         return JsonResponse(demo_mix(theme.strip(), minutes))
     try:
         return JsonResponse(discover(theme.strip(), minutes))
