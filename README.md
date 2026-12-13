@@ -1,10 +1,10 @@
 # Spindle
 
-Spindle builds an anonymous music mix from a theme and a target length of 30 or 60 minutes. Describe a mood, genre, artist, track or BPM; matching tracks are randomly selected from the bundled 2023–2024 catalog. No account or personalisation is required.
+Spindle builds an anonymous music mix from a theme and a target length of 30 or 60 minutes. Describe a mood, genre, artist or activity and listen to matching YouTube videos. No account is required.
 
-Playback is a visual simulation. Spindle does not stream or play audio. Mixes are not saved, and a new submission produces a new selection. Durations are approximate because tracks are not split; when too few tracks match, the app shows the shorter length.
+Mixes are not saved. Durations are approximate because tracks are not split; when too few tracks match, the app shows the shorter length.
 
-The matcher recognises a limited set of mood keywords, known catalog genres, BPM and direct artist or track names. Rephrase a theme if there are no results. Data and cover images are from Spotify; Spindle is independent and is not affiliated with or endorsed by Spotify.
+Search results come from YouTube and playback uses the official embedded player. Spindle is independent and is not affiliated with YouTube.
 
 ## Run locally
 
@@ -19,7 +19,9 @@ python manage.py import_songs
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/. No API keys are needed. An empty catalog produces no matches; import the bundled songs first.
+Open http://127.0.0.1:8000/.
+
+For discovery and playback, enable YouTube Data API v3 in Google Cloud and set `YOUTUBE_API_KEY` in `.env`. Optionally set `OPENAI_API_KEY` to interpret themes with the existing AI integration; otherwise the original theme is used as a search query. Enter a theme, choose a length and create a mix, then select a track. The embedded YouTube player provides playback, seeking and volume controls. Search is subject to YouTube quota and individual videos may become unavailable.
 
 ## Development
 

@@ -159,6 +159,7 @@ DEFAULT_FROM_EMAIL = os.getenv('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@localhost'
 
 # Chatbot (OpenAI)
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
+YOUTUBE_API_KEY = os.getenv('YOUTUBE_API_KEY', '')
 OPENAI_MODEL = os.getenv('OPENAI_MODEL', 'gpt-4o-mini')
 CHATBOT_MAX_PROMPT_CHARS = 1000
 CHATBOT_RATE_LIMIT_PER_MINUTE = 10
