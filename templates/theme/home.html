@@ -9,5 +9,5 @@
 <input id="theme" name="theme" maxlength="200" required placeholder="e.g. chill pop, upbeat workout, rainy night">
 <fieldset><legend>Choose a length</legend><label class="choice"><input type="radio" name="minutes" value="30" checked> 30 minutes</label><label class="choice"><input type="radio" name="minutes" value="60"> 1 hour</label></fieldset>
 <button type="submit" id="discover">Create my mix →</button></form><p id="discovery-status" role="status" aria-live="polite"></p></section>
-<section class="results" id="mix-results" hidden><div id="discovery-results"></div><div class="player"><div id="youtube-player"></div><div class="player-controls"><button type="button" id="previous-track">Previous</button> <button type="button" id="next-track">Next</button></div></div><div id="track-list"></div></section>
-</main><script src="{% static 'js/discovery.js' %}"></script></body></html>
+<section class="results" id="mix-results" hidden><div id="discovery-results"></div><div class="player" id="player-container"><div id="youtube-player"></div><div class="player-controls"><button type="button" id="previous-track">Previous</button> <button type="button" id="next-track">Next</button></div></div><div id="track-list"></div></section>
+</main><script src="{% static 'js/discovery.js' %}?v=demo1"></script></body></html>

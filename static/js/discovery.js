@@ -4,6 +4,7 @@
   const results = document.getElementById('discovery-results');
   const listContainer = document.getElementById('track-list');
   const mixResults = document.getElementById('mix-results');
+  const playerContainer = document.getElementById('player-container');
   const previous = document.getElementById('previous-track');
   const next = document.getElementById('next-track');
   let tracks = [], index = 0, player, ready = false, failures = 0;
@@ -39,13 +40,14 @@
       if (!response.ok) throw new Error(data.error || 'Discovery failed.');
       tracks = data.tracks; index = 0; failures = 0; results.replaceChildren(); listContainer.replaceChildren(); mixResults.hidden = false;
       if (player && ready) player.stopVideo();
+      playerContainer.hidden = Boolean(data.demo);
       const heading = document.createElement('h2'); heading.textContent = data.title; results.appendChild(heading);
       const description = document.createElement('p'); description.textContent = data.description; results.appendChild(description);
       const length = document.createElement('p'); length.textContent = `Approximate length: ${Math.floor((data.total_seconds || 0) / 60)} minutes of ${minutes} requested.`; results.appendChild(length);
       const list = document.createElement('ol');
-      tracks.forEach((track, i) => { const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.textContent = track.title + ' — ' + track.channel; b.addEventListener('click', () => { failures = 0; play(i); }); li.appendChild(b); list.appendChild(li); });
+      tracks.forEach((track, i) => { const li = document.createElement('li'); if (data.demo) { li.textContent = track.title + ' — ' + track.channel; } else { const b = document.createElement('button'); b.type = 'button'; b.textContent = track.title + ' — ' + track.channel; b.addEventListener('click', () => { failures = 0; play(i); }); li.appendChild(b); } list.appendChild(li); });
       listContainer.appendChild(list); previous.hidden = next.hidden = !tracks.length;
-      status.textContent = tracks.length ? 'Your mix is ready. Choose a track to start listening.' : 'No playable tracks found. Try another theme.';
+      status.textContent = data.demo ? 'Demo mix: these sample tracks cannot be played.' : tracks.length ? 'Your mix is ready. Choose a track to start listening.' : 'No playable tracks found. Try another theme.';
     } catch (error) { status.textContent = error.message || 'Discovery failed. Please try again.'; }
     finally { button.disabled = false; }
   });

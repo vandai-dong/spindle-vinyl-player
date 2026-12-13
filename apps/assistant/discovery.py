@@ -19,6 +19,17 @@ class DiscoveryError(Exception):
     pass
 
 
+def demo_mix(theme, minutes):
+    """Return fictional, non-playable tracks for local interface testing."""
+    names = ['Soft Horizons', 'Evening Colours', 'Slow Motion', 'Golden Hour', 'Night Lights',
+             'Quiet Streets', 'Open Windows', 'Cloud Nine', 'Afterglow', 'Drifting',
+             'Blue Skies', 'Moonlit Roads', 'Daydream', 'Still Waters', 'Last Light']
+    tracks = [{'title': name, 'channel': 'Sample artist', 'duration_seconds': 240} for name in names[:minutes // 4]]
+    return {'id': str(uuid.uuid4()), 'title': theme, 'theme': theme,
+            'description': 'Sample tracks for previewing the interface.', 'tracks': tracks,
+            'total_seconds': len(tracks) * 240, 'demo': True}
+
+
 def interpret(theme):
     fallback = {'title': theme[:80], 'description': 'A mix inspired by your theme.',
                 'moods': [], 'genres': [], 'search_queries': [theme + ' music']}

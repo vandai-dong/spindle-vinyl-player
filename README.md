@@ -23,6 +23,8 @@ Open http://127.0.0.1:8000/.
 
 For discovery and playback, enable YouTube Data API v3 in Google Cloud and set `YOUTUBE_API_KEY` in `.env`. Optionally set `OPENAI_API_KEY` to interpret themes with the existing AI integration; otherwise the original theme is used as a search query. Enter a theme, choose a length and create a mix, then select a track. The embedded YouTube player provides playback, seeking and volume controls. Search is subject to YouTube quota and individual videos may become unavailable.
 
+With `DJANGO_DEBUG=true` and no YouTube key, the form shows a clearly labeled, fictional demo mix for UI testing. Demo tracks cannot be played. When debug mode is disabled, missing credentials return an error instead.
+
 ## Development
 
 Run `pytest`, `ruff check .`, and `python manage.py makemigrations --check --dry-run`. Legacy account and library code and records remain in the database but their public routes are retired. Historical tests run against a test-only URL configuration; new tests use the public configuration.

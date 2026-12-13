@@ -1,10 +1,11 @@
 import json
 
+from django.conf import settings
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
-from .discovery import DiscoveryError, discover
+from .discovery import DiscoveryError, demo_mix, discover
 
 
 @require_POST
@@ -25,6 +26,8 @@ def discover_music(request):
     cache.add(key, 0, 60)
     if cache.incr(key) > 10:
         return JsonResponse({'error': 'Too many requests. Please wait a minute.'}, status=429)
+    if settings.DEBUG and not settings.YOUTUBE_API_KEY:
+        return JsonResponse(demo_mix(theme.strip(), minutes))
     try:
         return JsonResponse(discover(theme.strip(), minutes))
     except DiscoveryError as exc:

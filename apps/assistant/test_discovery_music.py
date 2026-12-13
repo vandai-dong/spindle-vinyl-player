@@ -28,11 +28,31 @@ class MusicDiscoveryTests(TestCase):
         response = self.client.post(reverse('discover_music'), data='{"theme":" "}', content_type='application/json')
         self.assertEqual(response.status_code, 400)
 
-    @override_settings(YOUTUBE_API_KEY='')
+    @override_settings(YOUTUBE_API_KEY='', DEBUG=False)
     def test_missing_key_is_handled(self):
         response = self.client.post(reverse('discover_music'), data='{"theme":"rain", "minutes":30}',
                                     content_type='application/json')
         self.assertEqual(response.status_code, 503)
+
+    @override_settings(YOUTUBE_API_KEY='', DEBUG=True)
+    def test_debug_without_key_returns_non_playable_demo(self):
+        for minutes in (30, 60):
+            response = self.client.post(reverse('discover_music'),
+                                        data=f'{{"theme":"rain", "minutes":{minutes}}}',
+                                        content_type='application/json')
+            mix = response.json()
+            self.assertTrue(mix['demo'])
+            self.assertEqual(mix['title'], 'rain')
+            self.assertLessEqual(mix['total_seconds'], minutes * 60)
+            self.assertNotIn('video_id', mix['tracks'][0])
+
+    @patch('apps.assistant.discovery_views.discover')
+    @override_settings(DEBUG=True)
+    def test_configured_key_uses_real_discovery(self, discover_music):
+        discover_music.return_value = {'tracks': []}
+        self.client.post(reverse('discover_music'), data='{"theme":"rain", "minutes":30}',
+                         content_type='application/json')
+        discover_music.assert_called_once_with('rain', 30)
 
     @patch('apps.assistant.discovery.youtube_request')
     def test_tracks_fit_requested_length(self, request):
