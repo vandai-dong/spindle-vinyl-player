@@ -4,11 +4,13 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
+from apps.assistant.discovery_views import discover_music
 from apps.assistant.theme import home
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
+    path('api/discover', discover_music, name='discover_music'),
 ]
 
 if settings.DEBUG:

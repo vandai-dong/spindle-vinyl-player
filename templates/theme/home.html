@@ -4,14 +4,10 @@
 <link rel="stylesheet" href="{% static 'css/theme.css' %}"></head>
 <body><main class="wrap"><header><img src="{% static 'img/spindle_mark.svg' %}" width="42" height="42" alt=""><strong>Spindle</strong></header>
 <section class="hero"><p class="eyebrow">YOUR NEXT LISTENING SESSION</p><h1>Set the mood.<br><em>Drop the needle.</em></h1>
-<p>Describe a mood, genre, artist or tempo and discover a random mix from our catalog.</p>
-<form method="post">{% csrf_token %}<label for="theme">What are you in the mood for?</label>
-<input id="theme" name="theme" maxlength="200" required value="{{ theme }}" placeholder="e.g. chill pop, upbeat workout, 120 bpm">
-<fieldset><legend>Choose a length</legend><label class="choice"><input type="radio" name="minutes" value="30" {% if minutes != '60' %}checked{% endif %}> 30 minutes</label><label class="choice"><input type="radio" name="minutes" value="60" {% if minutes == '60' %}checked{% endif %}> 1 hour</label></fieldset>
-<button type="submit">Create my mix →</button></form>{% if error %}<p role="alert" class="notice">{{ error }}</p>{% endif %}</section>
-{% if generated %}<section class="results" aria-labelledby="results-heading"><p class="eyebrow">YOUR MIX · {{ songs|length }} TRACKS</p><h2 id="results-heading">{{ theme }}</h2>
-{% if songs %}<p>Approximate length: {{ total_label }}</p>{% if short %}<p class="notice">There aren't enough matches to fill your chosen length. Try a broader theme.</p>{% endif %}
-<p class="notice">Playback is a visual simulation. Spindle does not play audio.</p><div class="player"><button type="button" id="play">Start simulation</button> <span id="status" role="status">Ready to play</span><progress id="progress" max="100" value="0" aria-label="Track progress"></progress></div>
-<ol id="tracks">{% for song in songs %}<li data-duration="{{ song.duration_ms }}" data-title="{{ song.display_title }}" data-artist="{{ song.artist_names }}"><span><strong>{{ song.display_title }}</strong><small>{{ song.artist_names }}</small></span><span>{{ song.duration_label }}</span></li>{% endfor %}</ol>
-{% else %}<p>No tracks matched that theme. Try a mood like “chill”, a genre like “pop”, or an artist name.</p>{% endif %}</section>{% endif %}
-</main><script src="{% static 'js/theme.js' %}"></script></body></html>
+<p>Describe your mood and we'll find music for your listening session.</p>
+<form id="discovery-form">{% csrf_token %}<label for="theme">What are you in the mood for?</label>
+<input id="theme" name="theme" maxlength="200" required placeholder="e.g. chill pop, upbeat workout, rainy night">
+<fieldset><legend>Choose a length</legend><label class="choice"><input type="radio" name="minutes" value="30" checked> 30 minutes</label><label class="choice"><input type="radio" name="minutes" value="60"> 1 hour</label></fieldset>
+<button type="submit" id="discover">Create my mix →</button></form><p id="discovery-status" role="status" aria-live="polite"></p></section>
+<section class="results" id="mix-results" hidden><div id="discovery-results"></div><div class="player" id="player-container"><div class="record" id="record" aria-hidden="true"><div class="record-label">SPINDLE</div></div><p id="now-playing" role="status">Choose a track to listen</p><audio id="audio" controls preload="none" aria-label="Music player"></audio><div class="player-controls"><button type="button" id="previous-track">Previous</button> <button type="button" id="next-track">Next</button></div><p>Music provided by Audius</p></div><div id="track-list"></div></section>
+</main><script src="{% static 'js/discovery.js' %}?v=audius1"></script></body></html>
