@@ -1,7 +1,7 @@
 {% load static %}<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spindle · Make a mix</title><link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-<link rel="stylesheet" href="{% static 'css/theme.css' %}"></head>
+<link rel="stylesheet" href="{% static 'css/theme.css' %}"><link rel="stylesheet" href="{% static 'css/discovery.css' %}"></head>
 <body><main class="wrap"><header><img src="{% static 'img/spindle_mark.svg' %}" width="42" height="42" alt=""><strong>Spindle</strong></header>
 <section class="hero"><p class="eyebrow">YOUR NEXT LISTENING SESSION</p><h1>Set the mood.<br><em>Drop the needle.</em></h1>
 <p>Describe your mood and we'll find music for your listening session.</p>
@@ -9,5 +9,5 @@
 <input id="theme" name="theme" maxlength="200" required placeholder="e.g. chill pop, upbeat workout, rainy night">
 <fieldset><legend>Choose a length</legend><label class="choice"><input type="radio" name="minutes" value="30" checked> 30 minutes</label><label class="choice"><input type="radio" name="minutes" value="60"> 1 hour</label></fieldset>
 <button type="submit" id="discover">Create my mix →</button></form><p id="discovery-status" role="status" aria-live="polite"></p></section>
-<section class="results" id="mix-results" hidden><div id="discovery-results"></div><div class="player" id="player-container"><div class="record" id="record" aria-hidden="true"><div class="record-label">SPINDLE</div></div><p id="now-playing" role="status">Choose a track to listen</p><audio id="audio" controls preload="none" aria-label="Music player"></audio><div class="player-controls"><button type="button" id="previous-track">Previous</button> <button type="button" id="next-track">Next</button></div><p>Music provided by Audius</p></div><div id="track-list"></div></section>
-</main><script src="{% static 'js/discovery.js' %}?v=audius1"></script></body></html>
+<section class="results" id="mix-results" hidden><div id="discovery-results"></div><div class="player" id="player-container"><div class="record" id="record" aria-hidden="true"><div class="record-label">SPINDLE</div></div><p id="now-playing" role="status">Choose a track to listen</p><audio id="audio" controls preload="none" aria-label="Music player"></audio><div class="player-controls"><button type="button" id="previous-track">Previous</button> <button type="button" id="shuffle-tracks" aria-pressed="false">Shuffle</button> <button type="button" id="next-track">Next</button></div><p>Music provided by Audius</p></div><div id="track-list"></div></section>
+</main><script src="{% static 'js/discovery.js' %}?v=audius2"></script></body></html>

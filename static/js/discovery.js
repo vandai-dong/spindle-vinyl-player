@@ -11,25 +11,53 @@
   const nowPlaying = document.getElementById('now-playing');
   const previous = document.getElementById('previous-track');
   const next = document.getElementById('next-track');
-  let tracks = [], index = 0, failures = 0;
+  const shuffle = document.getElementById('shuffle-tracks');
+  let tracks = [], order = [], position = 0, failures = 0;
+
+  function trackIndex() { return order[position]; }
+
+  function updateShuffleControl(enabled) {
+    shuffle.setAttribute('aria-pressed', String(enabled));
+    shuffle.classList.toggle('is-active', enabled);
+    shuffle.textContent = enabled ? 'Shuffle on' : 'Shuffle';
+  }
+
+  function shuffledUpcoming(current) {
+    const upcoming = tracks.map((_, i) => i).filter(i => i !== current);
+    for (let i = upcoming.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [upcoming[i], upcoming[j]] = [upcoming[j], upcoming[i]];
+    }
+    return [current, ...upcoming];
+  }
 
   function select(i) {
-    if (i < 0 || i >= tracks.length) { status.textContent = 'End of mix.'; return; }
-    index = i;
-    const track = tracks[i];
+    if (i < 0 || i >= order.length) { status.textContent = 'End of mix.'; return; }
+    position = i;
+    const track = tracks[trackIndex()];
     audio.src = track.stream_url;
     nowPlaying.textContent = `${track.title} — ${track.artist}`;
-    listContainer.querySelectorAll('button').forEach((el, n) => el.setAttribute('aria-current', n === i ? 'true' : 'false'));
+    listContainer.querySelectorAll('button').forEach((el, n) => el.setAttribute('aria-current', n === trackIndex() ? 'true' : 'false'));
     audio.play().catch(() => { status.textContent = 'Press play in the player to start listening.'; });
   }
-  previous.addEventListener('click', () => { failures = 0; select(index - 1); });
-  next.addEventListener('click', () => { failures = 0; select(index + 1); });
+  function selectTrack(i) { select(order.indexOf(i)); }
+
+  previous.addEventListener('click', () => { failures = 0; select(position - 1); });
+  next.addEventListener('click', () => { failures = 0; select(position + 1); });
+  shuffle.addEventListener('click', () => {
+    const enabled = shuffle.getAttribute('aria-pressed') !== 'true';
+    const current = trackIndex();
+    order = enabled ? shuffledUpcoming(current) : tracks.map((_, i) => i);
+    position = order.indexOf(current);
+    updateShuffleControl(enabled);
+    status.textContent = enabled ? 'Shuffle is on.' : 'Shuffle is off.';
+  });
   audio.addEventListener('play', () => { record.classList.add('spinning'); failures = 0; });
   audio.addEventListener('pause', () => record.classList.remove('spinning'));
-  audio.addEventListener('ended', () => { record.classList.remove('spinning'); select(index + 1); });
+  audio.addEventListener('ended', () => { record.classList.remove('spinning'); select(position + 1); });
   audio.addEventListener('error', () => {
     failures++;
-    if (failures < tracks.length && index + 1 < tracks.length) { status.textContent = 'Skipping an unavailable track.'; select(index + 1); }
+    if (failures < tracks.length && position + 1 < order.length) { status.textContent = 'Skipping an unavailable track.'; select(position + 1); }
     else { record.classList.remove('spinning'); status.textContent = 'Playback is unavailable. Try another track.'; }
   });
 
@@ -44,7 +72,8 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Discovery failed.');
       audio.pause(); audio.removeAttribute('src'); audio.load(); record.classList.remove('spinning');
-      tracks = data.tracks; index = 0; failures = 0;
+      tracks = data.tracks; order = tracks.map((_, i) => i); position = 0; failures = 0;
+      updateShuffleControl(false);
       results.replaceChildren(); listContainer.replaceChildren(); mixResults.hidden = false;
       player.hidden = Boolean(data.demo) || !tracks.length;
       nowPlaying.textContent = 'Choose a track to listen';
@@ -55,7 +84,7 @@
       tracks.forEach((track, i) => {
         const li = document.createElement('li');
         if (data.demo) li.textContent = track.title + ' — ' + track.channel;
-        else { const b = document.createElement('button'); b.type = 'button'; b.textContent = track.title + ' — ' + track.artist; b.addEventListener('click', () => { failures = 0; select(i); }); li.appendChild(b); }
+        else { const b = document.createElement('button'); b.type = 'button'; b.textContent = track.title + ' — ' + track.artist; b.addEventListener('click', () => { failures = 0; selectTrack(i); }); li.appendChild(b); }
         list.appendChild(li);
       });
       listContainer.appendChild(list);
