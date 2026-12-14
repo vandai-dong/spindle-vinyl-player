@@ -9,6 +9,7 @@ def test_public_home_does_not_require_an_account(client):
     response = client.get('/')
     assert response.status_code == 200
     assert b'Create my mix' in response.content
+    assert b'id="shuffle-tracks"' in response.content
     assert b'Log in' not in response.content
 
 

@@ -1,0 +1,4 @@
+.player-controls button.is-active {
+  background: var(--sp-focus);
+  color: var(--sp-accent-ink);
+}
