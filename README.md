@@ -1,6 +1,6 @@
 # Spindle
 
-Spindle builds an anonymous music mix from a theme and a target length of 30 or 60 minutes. Describe a mood, genre, artist or activity and listen to matching Audius tracks. No account is required.
+Spindle builds an anonymous music mix from a theme and a target length of 30 or 60 minutes. Describe a mood, genre, artist or activity and listen to matching Audius tracks. No account is required. Shuffle the remaining tracks whenever you want to change the flow of a mix.
 
 Mixes are not saved. Durations are approximate because tracks are not split; when too few tracks match, the app shows the shorter length.
 
@@ -21,7 +21,7 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/.
 
-Audius public search and streaming work without a key at the time of testing; optionally set `AUDIUS_API_KEY` in `.env` for search requests. Set `OPENAI_API_KEY` to interpret themes with the existing AI integration; otherwise the original theme is used as a search query. Enter a theme, choose a length and select a track. Playback uses the browser audio player. Some tracks may be unavailable or restricted by their creators.
+Audius public search and streaming work without a key at the time of testing; optionally set `AUDIUS_API_KEY` in `.env` for search requests. Set `OPENAI_API_KEY` to interpret themes with the existing AI integration; otherwise the original theme is used as a search query. Enter a theme, choose a length and select a track. Playback uses the browser audio player; Shuffle keeps the current track and randomizes the remaining tracks without repeats. Some tracks may be unavailable or restricted by their creators.
 
 Set `AUDIUS_DEMO=true` and `DJANGO_DEBUG=true` to show a clearly labeled, fictional demo mix for UI testing. Demo tracks cannot be played. Demo mode is disabled when debug mode is off.
 
