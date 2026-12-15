@@ -3,9 +3,10 @@ services:
     name: spindle-preview-base
     runtime: python
     plan: free
+    branch: master
     buildCommand: pip install -r requirements.txt gunicorn==23.0.0 && python manage.py collectstatic --noinput
     startCommand: python manage.py migrate --noinput && python manage.py import_songs && python manage.py import_artists && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
-    autoDeployTrigger: 'off'
+    autoDeployTrigger: commit
     previews:
       generation: manual
     envVars:
