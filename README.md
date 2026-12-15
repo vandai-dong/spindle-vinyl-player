@@ -30,3 +30,7 @@ Set `AUDIUS_DEMO=true` and `DJANGO_DEBUG=true` to show a clearly labeled, fictio
 Run `pytest`, `ruff check .`, and `python manage.py makemigrations --check --dry-run`. Legacy account and library code and records remain in the database but their public routes are retired. Historical tests run against a test-only URL configuration; new tests use the public configuration.
 
 The Django admin remains available separately at `/admin/`. Set a real `DJANGO_SECRET_KEY` and suitable `DJANGO_ALLOWED_HOSTS` for deployment.
+
+## Deployment
+
+The production service is available at [spindle-preview-base.onrender.com](https://spindle-preview-base.onrender.com/) after the Render Blueprint is first provisioned. Render deploys every commit pushed to `master` automatically.
