@@ -32,7 +32,7 @@
   }
 
   function select(i) {
-    if (i < 0 || i >= order.length) { status.textContent = 'End of mix.'; return; }
+    if (i < 0 || i >= order.length) { status.textContent = i < 0 ? 'Start of mix.' : 'End of mix.'; return; }
     position = i;
     const track = tracks[trackIndex()];
     audio.src = track.stream_url;
