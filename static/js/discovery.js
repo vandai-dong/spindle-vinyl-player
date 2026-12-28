@@ -12,7 +12,7 @@
   const previous = document.getElementById('previous-track');
   const next = document.getElementById('next-track');
   const shuffle = document.getElementById('shuffle-tracks');
-  let tracks = [], order = [], position = 0, failures = 0;
+  let tracks = [], order = [], position = 0, failures = 0, started = false;
 
   function trackIndex() { return order[position]; }
 
@@ -34,6 +34,7 @@
   function select(i) {
     if (i < 0 || i >= order.length) { status.textContent = 'End of mix.'; return; }
     position = i;
+    started = true;
     const track = tracks[trackIndex()];
     audio.src = track.stream_url;
     nowPlaying.textContent = `${track.title} — ${track.artist}`;
@@ -43,7 +44,7 @@
   function selectTrack(i) { select(order.indexOf(i)); }
 
   previous.addEventListener('click', () => { failures = 0; select(position - 1); });
-  next.addEventListener('click', () => { failures = 0; select(position + 1); });
+  next.addEventListener('click', () => { failures = 0; select(started ? position + 1 : position); });
   shuffle.addEventListener('click', () => {
     const enabled = shuffle.getAttribute('aria-pressed') !== 'true';
     const current = trackIndex();
@@ -72,7 +73,7 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Discovery failed.');
       audio.pause(); audio.removeAttribute('src'); audio.load(); record.classList.remove('spinning');
-      tracks = data.tracks; order = tracks.map((_, i) => i); position = 0; failures = 0;
+      tracks = data.tracks; order = tracks.map((_, i) => i); position = 0; failures = 0; started = false;
       updateShuffleControl(false);
       results.replaceChildren(); listContainer.replaceChildren(); mixResults.hidden = false;
       player.hidden = Boolean(data.demo) || !tracks.length;
