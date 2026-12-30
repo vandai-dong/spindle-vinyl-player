@@ -32,7 +32,7 @@
   }
 
   function select(i) {
-    if (i < 0 || i >= order.length) { status.textContent = 'End of mix.'; return; }
+    if (i < 0 || i >= order.length) { status.textContent = i < 0 ? 'Start of mix.' : 'End of mix.'; return; }
     position = i;
     started = true;
     const track = tracks[trackIndex()];
@@ -55,6 +55,8 @@
   });
   audio.addEventListener('play', () => { record.classList.add('spinning'); failures = 0; });
   audio.addEventListener('pause', () => record.classList.remove('spinning'));
+  // 'playing' fires once a track really starts, unlike 'play'. Keep 'Finding music…' during a search.
+  audio.addEventListener('playing', () => { if (!button.disabled) status.textContent = ''; });
   audio.addEventListener('ended', () => { record.classList.remove('spinning'); select(position + 1); });
   audio.addEventListener('error', () => {
     failures++;
