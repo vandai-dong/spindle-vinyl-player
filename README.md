@@ -82,7 +82,7 @@ CI runs these on every push and pull request, and also runs Django's deployment 
 
 ## Deployment
 
-Render deploys every commit pushed to `master`, as defined in [`render.yaml`](render.yaml). Pull requests can get their own preview; see [preview deployments](docs/preview-deployments.md).
+Render deploys each commit on `master` once its CI checks pass, as defined in [`render.yaml`](render.yaml). Pull requests can get their own preview; see [preview deployments](docs/preview-deployments.md).
 
 To deploy elsewhere, set `DJANGO_DEBUG=false`, a real `DJANGO_SECRET_KEY` and suitable `DJANGO_ALLOWED_HOSTS`. The Django admin is at `/admin/`.
 
