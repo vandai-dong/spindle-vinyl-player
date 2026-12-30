@@ -11,7 +11,7 @@ services:
       generation: manual
     envVars:
       - key: PYTHON_VERSION
-        value: 3.12.8
+        value: 3.14.8  # keep in sync with .python-version
       - key: DJANGO_SETTINGS_MODULE
         value: config.preview_settings
       - key: DJANGO_SECRET_KEY
