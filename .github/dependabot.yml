@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /  # also covers requirements/*.txt
+    schedule:
+      interval: monthly
+    # Requirements are ">=" ranges; "increase" raises the minimum version.
+    versioning-strategy: increase
+    commit-message:
+      prefix: build
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Stay on the Django 5.2 LTS; move to a new major version by hand.
+      - dependency-name: django
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
