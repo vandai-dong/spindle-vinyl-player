@@ -70,9 +70,9 @@
     try {
       const response = await fetch('/api/discover', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value}, body: JSON.stringify({theme, minutes})})
         .catch(() => { throw new Error('Could not reach Spindle. Check your connection and try again.'); });
-      // Error pages (expired CSRF token, server crash) are HTML, not JSON.
+      // Error pages (expired CSRF token, server crash) are HTML, not JSON. Validate before resetting the current mix.
       const data = await response.json().catch(() => null);
-      if (!response.ok || !data) throw new Error(data?.error || (response.status === 403 ? 'Your page has expired. Reload it and try again.' : 'Discovery failed. Please try again.'));
+      if (!response.ok || !Array.isArray(data?.tracks)) throw new Error(data?.error || (response.status === 403 ? 'Your page has expired. Reload it and try again.' : 'Discovery failed. Please try again.'));
       audio.pause(); audio.removeAttribute('src'); audio.load(); record.classList.remove('spinning');
       tracks = data.tracks; order = tracks.map((_, i) => i); position = 0; failures = 0;
       updateShuffleControl(false);
