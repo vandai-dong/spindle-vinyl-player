@@ -6,6 +6,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from dataclasses import asdict, dataclass
 
 from django.conf import settings
 
@@ -32,32 +33,55 @@ def search(query):
         raise DiscoveryError('Music discovery is temporarily unavailable. Please try again.') from exc
 
 
+@dataclass(frozen=True)
+class Track:
+    id: str
+    title: str
+    artist: str
+    duration_seconds: int
+
+    def as_json(self):
+        return {**asdict(self), 'stream_url': f'https://api.audius.co/v1/tracks/{self.id}/stream?app_name=spindle'}
+
+
+def _text(value, default):
+    return value.strip() if isinstance(value, str) and value.strip() else default
+
+
+def parse_track(item):
+    """Turn one untrusted search result into a Track, or None if it is malformed or cannot be streamed."""
+    if not isinstance(item, dict):
+        return None
+    track_id, duration = item.get('id'), item.get('duration')
+    if not isinstance(track_id, str) or not TRACK_ID.fullmatch(track_id):
+        return None
+    if type(duration) is not int or duration <= 0:
+        return None
+    access = item.get('access')
+    if access is not None and (not isinstance(access, dict) or access.get('stream') is False):
+        return None
+    if (item.get('is_streamable') is not True or item.get('is_available') is False
+            or item.get('is_stream_gated') or item.get('access_authorities')):
+        return None
+    user = item.get('user')
+    artist = user.get('name') if isinstance(user, dict) else None
+    return Track(track_id, _text(item.get('title'), 'Untitled'), _text(artist, 'Unknown artist'), duration)
+
+
 def discover(theme, minutes=30):
     metadata = interpret(theme)
     # The literal theme works better for Audius search than appending "music".
     queries = metadata['search_queries'] if settings.OPENAI_API_KEY else [theme]
     found = {}
     for query in queries:
-        for item in search(query):
-            if not isinstance(item, dict):
-                continue
-            track_id = item.get('id')
-            duration = item.get('duration')
-            if (not isinstance(track_id, str) or not TRACK_ID.fullmatch(track_id)
-                    or type(duration) is not int or duration <= 0 or item.get('is_stream_gated')
-                    or item.get('access_authorities') or item.get('is_streamable') is not True
-                    or item.get('is_available') is False or (item.get('access') or {}).get('stream') is False):
-                continue
-            found.setdefault(track_id, item)
+        for track in map(parse_track, search(query)):
+            if track:
+                found.setdefault(track.id, track)
     tracks, total = [], 0
-    for track_id, item in found.items():
-        duration = item['duration']
-        if total + duration > minutes * 60:
+    for track in found.values():
+        if total + track.duration_seconds > minutes * 60:
             continue
-        user = item.get('user') or {}
-        tracks.append({'id': track_id, 'title': item.get('title') or 'Untitled',
-                       'artist': user.get('name') or 'Unknown artist', 'duration_seconds': duration,
-                       'stream_url': f'https://api.audius.co/v1/tracks/{track_id}/stream?app_name=spindle'})
-        total += duration
+        tracks.append(track.as_json())
+        total += track.duration_seconds
     return {**metadata, 'id': str(uuid.uuid4()), 'theme': theme, 'tracks': tracks,
             'total_seconds': total, 'provider': 'audius'}
