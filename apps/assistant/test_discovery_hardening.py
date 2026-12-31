@@ -56,13 +56,11 @@ def test_a_malformed_title_gets_a_placeholder(title):
 
 # --- Request limits ---
 
-@pytest.mark.django_db
 def test_dropping_cookies_does_not_reset_the_limit(discover):
     codes = [post().status_code for _ in range(ratelimit.PER_CLIENT + 1)]
     assert codes == [200] * ratelimit.PER_CLIENT + [429]
 
 
-@pytest.mark.django_db
 def test_the_configured_proxy_header_separates_visitors(discover, settings):
     settings.CLIENT_IP_HEADER = 'HTTP_CF_CONNECTING_IP'
     for _ in range(ratelimit.PER_CLIENT):
@@ -71,7 +69,6 @@ def test_the_configured_proxy_header_separates_visitors(discover, settings):
     assert post(HTTP_CF_CONNECTING_IP='203.0.113.2').status_code == 200
 
 
-@pytest.mark.django_db
 def test_forwarding_headers_are_ignored_unless_configured(discover):
     codes = [post(HTTP_X_FORWARDED_FOR=f'203.0.113.{n}', HTTP_CF_CONNECTING_IP=f'203.0.113.{n}').status_code
              for n in range(ratelimit.PER_CLIENT + 1)]
@@ -90,7 +87,6 @@ def test_an_invalid_proxy_header_falls_back_to_the_connection(rf, settings):
     assert ratelimit.client_id(rf.get('/', HTTP_CF_CONNECTING_IP='nonsense')) == '127.0.0.1'
 
 
-@pytest.mark.django_db
 def test_total_requests_are_capped_across_visitors(discover, settings):
     settings.CLIENT_IP_HEADER = 'HTTP_CF_CONNECTING_IP'
     with patch.object(ratelimit, 'TOTAL', 3):
@@ -99,7 +95,6 @@ def test_total_requests_are_capped_across_visitors(discover, settings):
     assert discover.call_count == 3
 
 
-@pytest.mark.django_db
 def test_a_counter_that_expires_mid_request_does_not_crash(discover):
     with patch.object(cache, 'add', return_value=False):
         assert post().status_code == 200

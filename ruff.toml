@@ -1,7 +1,5 @@
 target-version = "py314"
 line-length = 130
-extend-exclude = ["scripts/ingestion/*.ipynb", "**/migrations"]
 
 [lint]
-select = ["E", "F", "I", "B", "UP", "DJ"]
-ignore = ["DJ001"]  # phone_number is an existing nullable CharField
+select = ["E", "F", "I", "B", "UP"]

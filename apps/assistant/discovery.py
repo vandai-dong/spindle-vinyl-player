@@ -1,10 +1,6 @@
-"""YouTube discovery for anonymous theme mixes."""
+"""Theme interpretation, and the demo mix used for interface work."""
 import json
 import logging
-import re
-import urllib.error
-import urllib.parse
-import urllib.request
 import uuid
 
 from django.conf import settings
@@ -12,7 +8,6 @@ from django.conf import settings
 from . import services
 
 logger = logging.getLogger(__name__)
-VIDEO_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
 
 
 class DiscoveryError(Exception):
@@ -56,52 +51,3 @@ def interpret(theme):
     except Exception:
         logger.warning('Theme interpretation failed; using the original theme')
     return fallback
-
-
-def youtube_request(endpoint, params):
-    params['key'] = settings.YOUTUBE_API_KEY
-    url = 'https://www.googleapis.com/youtube/v3/' + endpoint + '?' + urllib.parse.urlencode(params)
-    try:
-        with urllib.request.urlopen(url, timeout=10) as response:
-            return json.load(response)
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
-        logger.warning('YouTube discovery request failed')
-        raise DiscoveryError('Music discovery is temporarily unavailable. Please try again later.') from exc
-
-
-def duration_seconds(value):
-    match = re.fullmatch(r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', value or '')
-    if not match:
-        return 0
-    hours, minutes, seconds = (int(part or 0) for part in match.groups())
-    return hours * 3600 + minutes * 60 + seconds
-
-
-def discover(theme, minutes=30):
-    if not settings.YOUTUBE_API_KEY:
-        raise DiscoveryError('Music discovery is not configured. Set YOUTUBE_API_KEY on the server.')
-    metadata = interpret(theme)
-    found = {}
-    for query in metadata['search_queries']:
-        response = youtube_request('search', {'part': 'snippet', 'type': 'video', 'videoCategoryId': '10',
-            'videoEmbeddable': 'true', 'videoSyndicated': 'true', 'maxResults': 20, 'q': query})
-        for item in response.get('items', []):
-            video_id = item.get('id', {}).get('videoId', '')
-            if VIDEO_ID.fullmatch(video_id):
-                found.setdefault(video_id, item.get('snippet', {}))
-    if not found:
-        return {**metadata, 'id': str(uuid.uuid4()), 'theme': theme, 'tracks': []}
-    details = youtube_request('videos', {'part': 'status,contentDetails', 'id': ','.join(found)})
-    eligible = {item['id']: duration_seconds(item.get('contentDetails', {}).get('duration'))
-                for item in details.get('items', []) if item.get('status', {}).get('embeddable')
-                and item.get('status', {}).get('privacyStatus') == 'public'}
-    tracks, total = [], 0
-    for video_id, snippet in found.items():
-        duration = eligible.get(video_id, 0)
-        if not duration or total + duration > minutes * 60:
-            continue
-        tracks.append({'video_id': video_id, 'title': snippet.get('title', ''),
-                       'channel': snippet.get('channelTitle', ''), 'duration_seconds': duration,
-                       'thumbnail_url': snippet.get('thumbnails', {}).get('default', {}).get('url', '')})
-        total += duration
-    return {**metadata, 'id': str(uuid.uuid4()), 'theme': theme, 'tracks': tracks, 'total_seconds': total}
