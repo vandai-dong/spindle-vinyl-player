@@ -28,24 +28,22 @@ flowchart LR
 | Path | Purpose |
 |---|---|
 | `apps/assistant` | Theme interpretation, Audius search and the discovery endpoint |
-| `apps/catalog` | Song and artist catalog, imports and recommendations |
-| `apps/accounts`, `apps/library` | Accounts, playlists and favorites (retired from public routes) |
 | `static/js/discovery.js` | Browser player |
 | `tests/player` | Browser tests for the player |
 | `config` | Settings and URLs |
 
-**Stack:** Python 3.14, Django 5.2, JavaScript, SQLite, pytest, Playwright, GitHub Actions, Render
+**Stack:** Python 3.14, Django 5.2, JavaScript, pytest, Playwright, GitHub Actions, Render
 
 ## Design decisions
 
 - **Audio streams directly from Audius to the browser.** The server handles only search and selection, so it carries no audio traffic.
 - **AI is optional.** Without an OpenAI key, or if a request fails, the original theme is used as the search.
 - **Audius responses are treated as untrusted.** Track IDs and durations are validated, and gated or unavailable tracks are removed before they reach the player.
-- **Accounts were retired from the public site** so that a visitor can start listening straight away. The code and its tests remain, using a test-only URL configuration.
+- **Accounts were retired from the public site** so that a visitor can start listening straight away. The earlier version, with accounts, playlists and a song catalog, is kept at the [`v1-catalog-app`](https://github.com/vandai-dong/spindle-vinyl-player/tree/v1-catalog-app) tag.
 
 ## Known limitations
 
-- Mixes are not saved, and the deployed SQLite database is rebuilt on every restart.
+- Mixes are not saved. The site has no database.
 - Requests are limited per IP address, so visitors on one shared network share a limit.
 - Very specific themes can return few or no tracks. The app shows the shorter length when a mix falls short.
 
@@ -57,8 +55,6 @@ Requires Python 3.14.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements/dev.txt
-python manage.py migrate
-python manage.py import_songs
 python manage.py runserver
 ```
 
@@ -75,7 +71,6 @@ Open http://127.0.0.1:8000/. No API keys are needed. To change the defaults, cop
 ```sh
 pytest
 ruff check .
-python manage.py makemigrations --check --dry-run
 ```
 
 The player has browser tests, which need Node.js 20+ and Google Chrome:
@@ -93,7 +88,7 @@ CI runs these on every push and pull request, and also runs Django's deployment 
 
 Render deploys each commit on `master` once its CI checks pass, as defined in [`render.yaml`](render.yaml). Pull requests can get their own preview; see [preview deployments](docs/preview-deployments.md).
 
-To deploy elsewhere, set `DJANGO_DEBUG=false`, a real `DJANGO_SECRET_KEY` and suitable `DJANGO_ALLOWED_HOSTS`. The Django admin is at `/admin/`.
+To deploy elsewhere, set `DJANGO_DEBUG=false`, a real `DJANGO_SECRET_KEY` and suitable `DJANGO_ALLOWED_HOSTS`.
 
 ---
 
