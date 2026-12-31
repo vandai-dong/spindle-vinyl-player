@@ -18,10 +18,17 @@ Describe a mood, choose 30 or 60 minutes, and Spindle builds a playable mix on a
 
 ```mermaid
 flowchart LR
-    Browser[Browser player] -->|POST /api/discover| Django
-    Django -.->|optional: interpret theme| OpenAI
-    Django -->|search tracks| Audius[Audius API]
-    Django -->|mix as JSON| Browser
+    Browser[Browser player] -->|POST /api/discover| Limit
+
+    subgraph Django
+        Limit[Check request limits] --> Interpret[Interpret theme]
+        Interpret --> Search[Search]
+        Search --> Select[Validate and select tracks]
+    end
+
+    Interpret -.->|optional, 6s timeout| OpenAI
+    Search -->|search tracks| Audius[Audius API]
+    Select -->|mix as JSON| Browser
     Browser -->|stream audio| Audius
 ```
 
