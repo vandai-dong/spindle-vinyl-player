@@ -1,7 +1,6 @@
 from django.urls import path
 
-from apps.assistant.discovery_views import discover_music
-from apps.assistant.theme import home
+from apps.discovery.views import discover_music, home
 
 urlpatterns = [
     path('', home, name='home'),

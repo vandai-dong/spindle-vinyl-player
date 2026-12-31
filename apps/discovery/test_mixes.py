@@ -3,8 +3,9 @@ from unittest.mock import patch
 
 import pytest
 
-from .audius import discover
-from .discovery import DiscoveryError, interpret
+from .audius import DiscoveryError, Track
+from .interpret import interpret
+from .mixes import build_mix, select_tracks
 
 
 @pytest.fixture(autouse=True)
@@ -17,8 +18,8 @@ def post(client, theme='rain', minutes=30):
     return client.post('/api/discover', data=json.dumps({'theme': theme, 'minutes': minutes}), content_type='application/json')
 
 
-def test_interpretation_falls_back_to_the_theme():
-    assert interpret('rainy night')['search_queries'] == ['rainy night music']
+def test_without_ai_the_theme_is_the_search():
+    assert interpret('rainy night')['search_queries'] == ['rainy night']
 
 
 @pytest.mark.parametrize('theme, minutes', [(' ', 30), ('x' * 201, 30), (5, 30), ('chill', 5), ('chill', '30'), ('chill', None)])
@@ -27,7 +28,7 @@ def test_invalid_requests_are_rejected(client, theme, minutes):
 
 
 def test_provider_errors_are_handled(client):
-    with patch('apps.assistant.discovery_views.discover', side_effect=DiscoveryError('Unavailable')):
+    with patch('apps.discovery.views.build_mix', side_effect=DiscoveryError('Unavailable')):
         response = post(client)
     assert response.status_code == 503
     assert response.json() == {'error': 'Unavailable'}
@@ -44,7 +45,7 @@ def test_demo_mode_returns_a_non_playable_mix(client, settings, minutes):
 
 
 def test_requests_use_real_discovery_by_default(client):
-    with patch('apps.assistant.discovery_views.discover', return_value={'tracks': []}) as real:
+    with patch('apps.discovery.views.build_mix', return_value={'tracks': []}) as real:
         post(client)
     real.assert_called_once_with('rain', 30)
 
@@ -56,11 +57,21 @@ def test_selects_only_available_tracks_within_length():
         {'id': 'def34', 'title': 'Gated', 'duration': 30, 'is_streamable': True, 'is_stream_gated': True},
         {'id': 'ghi56', 'title': 'Too long', 'duration': 1000, 'is_streamable': True},
     ]
-    with patch('apps.assistant.audius.search', return_value=results):
-        mix = discover('chill', 30)
+    with patch('apps.discovery.mixes.search', return_value=results):
+        mix = build_mix('chill', 30)
     assert [t['title'] for t in mix['tracks']] == ['First']
     assert mix['total_seconds'] == 900
     assert mix['tracks'][0]['stream_url'] == 'https://api.audius.co/v1/tracks/abc12/stream?app_name=spindle'
+
+
+def test_a_track_that_does_not_fit_is_skipped_for_a_shorter_one():
+    tracks = [Track(str(n), 'Title', 'Artist', seconds) for n, seconds in enumerate([100, 90, 20])]
+    assert [t.duration_seconds for t in select_tracks(tracks, 120)] == [100, 20]
+
+
+@pytest.mark.parametrize('body', ['', 'text', '[]', '5', 'null', b'\xff'])
+def test_malformed_bodies_are_rejected(client, body):
+    assert client.post('/api/discover', data=body, content_type='application/json').status_code == 400
 
 
 @pytest.mark.parametrize('reply, queries', [
@@ -71,11 +82,11 @@ def test_selects_only_available_tracks_within_length():
 ])
 def test_ai_replies_are_validated(settings, reply, queries):
     settings.OPENAI_API_KEY = 'test'
-    with patch('apps.assistant.services.complete', return_value=reply):
+    with patch('apps.discovery.openai_client.complete_json', return_value=reply):
         assert interpret('rain')['search_queries'] == queries
 
 
 def test_ai_failure_falls_back_to_the_theme(settings):
     settings.OPENAI_API_KEY = 'test'
-    with patch('apps.assistant.services.complete', side_effect=TimeoutError):
+    with patch('apps.discovery.openai_client.complete_json', side_effect=TimeoutError):
         assert interpret('rain')['search_queries'] == ['rain music']
