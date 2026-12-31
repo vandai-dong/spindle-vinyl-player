@@ -1,6 +1,6 @@
 # Render preview deployments
 
-Spindle runs on a free Render web service that deploys every commit pushed to `master`. The same service is the base for pull request previews. Each labelled pull request gets its own separate Render service preview, including stacked pull requests. Previews are public links and use sample catalog data only. Do not put production credentials, customer data, or private API keys in the base service: Render copies environment variables to previews.
+Spindle runs on a free Render web service that deploys each commit on `master` once its CI checks pass. If a check fails, the deploy is skipped and the previous version stays live. The same service is the base for pull request previews. Each labelled pull request gets its own separate Render service preview, including stacked pull requests. Previews are public links and use sample catalog data only. Do not put production credentials, customer data, or private API keys in the base service: Render copies environment variables to previews.
 
 ## One-time setup
 
