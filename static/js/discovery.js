@@ -12,7 +12,7 @@
   const previous = document.getElementById('previous-track');
   const next = document.getElementById('next-track');
   const shuffle = document.getElementById('shuffle-tracks');
-  let tracks = [], order = [], position = 0, failures = 0;
+  let tracks = [], order = [], position = 0, failures = 0, started = false;
 
   function trackIndex() { return order[position]; }
 
@@ -32,8 +32,9 @@
   }
 
   function select(i) {
-    if (i < 0 || i >= order.length) { status.textContent = 'End of mix.'; return; }
+    if (i < 0 || i >= order.length) { status.textContent = i < 0 ? 'Start of mix.' : 'End of mix.'; return; }
     position = i;
+    started = true;
     const track = tracks[trackIndex()];
     audio.src = track.stream_url;
     nowPlaying.textContent = `${track.title} — ${track.artist}`;
@@ -43,7 +44,7 @@
   function selectTrack(i) { select(order.indexOf(i)); }
 
   previous.addEventListener('click', () => { failures = 0; select(position - 1); });
-  next.addEventListener('click', () => { failures = 0; select(position + 1); });
+  next.addEventListener('click', () => { failures = 0; select(started ? position + 1 : position); });
   shuffle.addEventListener('click', () => {
     const enabled = shuffle.getAttribute('aria-pressed') !== 'true';
     const current = trackIndex();
@@ -54,6 +55,8 @@
   });
   audio.addEventListener('play', () => { record.classList.add('spinning'); failures = 0; });
   audio.addEventListener('pause', () => record.classList.remove('spinning'));
+  // 'playing' fires once a track really starts, unlike 'play'. Keep 'Finding music…' during a search.
+  audio.addEventListener('playing', () => { if (!button.disabled) status.textContent = ''; });
   audio.addEventListener('ended', () => { record.classList.remove('spinning'); select(position + 1); });
   audio.addEventListener('error', () => {
     failures++;
@@ -68,11 +71,13 @@
     if (!theme || theme.length > 200) { status.textContent = 'Enter a theme of up to 200 characters.'; return; }
     button.disabled = true; status.textContent = 'Finding music…';
     try {
-      const response = await fetch('/api/discover', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value}, body: JSON.stringify({theme, minutes})});
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Discovery failed.');
+      const response = await fetch('/api/discover', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value}, body: JSON.stringify({theme, minutes})})
+        .catch(() => { throw new Error('Could not reach Spindle. Check your connection and try again.'); });
+      // Error pages (expired CSRF token, server crash) are HTML, not JSON. Validate before resetting the current mix.
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !Array.isArray(data?.tracks)) throw new Error(data?.error || (response.status === 403 ? 'Your page has expired. Reload it and try again.' : 'Discovery failed. Please try again.'));
       audio.pause(); audio.removeAttribute('src'); audio.load(); record.classList.remove('spinning');
-      tracks = data.tracks; order = tracks.map((_, i) => i); position = 0; failures = 0;
+      tracks = data.tracks; order = tracks.map((_, i) => i); position = 0; failures = 0; started = false;
       updateShuffleControl(false);
       results.replaceChildren(); listContainer.replaceChildren(); mixResults.hidden = false;
       player.hidden = Boolean(data.demo) || !tracks.length;

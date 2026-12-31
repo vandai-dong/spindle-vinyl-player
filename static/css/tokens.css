@@ -1,4 +1,4 @@
-/* Spindle design tokens: shared by app.css and the standalone pages (login, signup, 404, ...) */
+/* Spindle design tokens, shared by the home and 404 pages. */
 :root {
     --sp-bg: #15110e;
     --sp-sidebar: #0f0c0a;

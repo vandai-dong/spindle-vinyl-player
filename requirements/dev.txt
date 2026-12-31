@@ -1,4 +1,4 @@
 -r base.txt
 pytest>=8
 pytest-django>=4.9
-ruff>=0.6
+ruff>=0.17.8
