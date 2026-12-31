@@ -7,28 +7,21 @@ TIMEOUT_SECONDS = 6
 _client = None
 
 
-class AssistantUnavailable(Exception):
-    """Raised when the assistant isn't configured (no API key)."""
-
-
 def get_client():
     global _client
     if _client is None:
-        if not settings.OPENAI_API_KEY:
-            raise AssistantUnavailable('OPENAI_API_KEY is not set')
-        from openai import OpenAI
+        from openai import OpenAI  # Slow to import, and not needed without a key.
 
         _client = OpenAI(api_key=settings.OPENAI_API_KEY, timeout=TIMEOUT_SECONDS, max_retries=0)
     return _client
 
 
-def complete(messages, json_mode=False):
-    """Send chat `messages` to the model and return the reply text."""
-    kwargs = {'response_format': {'type': 'json_object'}} if json_mode else {}
+def complete_json(messages):
+    """Send chat `messages` to the model and return its reply, which should be a JSON object, as text."""
     response = get_client().chat.completions.create(
         model=settings.OPENAI_MODEL,
         messages=messages,
         max_tokens=1024,
-        **kwargs,
+        response_format={'type': 'json_object'},
     )
     return response.choices[0].message.content or ''

@@ -34,7 +34,11 @@ flowchart TD
 
 | Path | Purpose |
 |---|---|
-| `apps/assistant` | Theme interpretation, Audius search, request limits and the discovery endpoint, with their tests |
+| `apps/discovery/views.py` | Home page and the discovery endpoint |
+| `apps/discovery/ratelimit.py` | Request limits |
+| `apps/discovery/interpret.py` | Turns a theme into searches, using `openai_client.py` when a key is set |
+| `apps/discovery/audius.py` | Audius search and validation |
+| `apps/discovery/mixes.py` | Builds the mix and selects tracks |
 | `static/js/discovery.js` | Browser player |
 | `tests/player` | Browser tests for the player |
 | `config` | Settings and URLs |

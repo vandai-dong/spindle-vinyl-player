@@ -1,19 +1,20 @@
-"""Public Audius search for the audio-only player."""
+"""Search Audius and turn its untrusted results into playable tracks."""
 import json
 import logging
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
 from dataclasses import asdict, dataclass
 
 from django.conf import settings
 
-from .discovery import DiscoveryError, interpret
-
 logger = logging.getLogger(__name__)
 TRACK_ID = re.compile(r'^[A-Za-z0-9]{1,40}$')
+
+
+class DiscoveryError(Exception):
+    """A failure whose message can be shown to the visitor."""
 
 
 def search(query):
@@ -66,22 +67,3 @@ def parse_track(item):
     user = item.get('user')
     artist = user.get('name') if isinstance(user, dict) else None
     return Track(track_id, _text(item.get('title'), 'Untitled'), _text(artist, 'Unknown artist'), duration)
-
-
-def discover(theme, minutes=30):
-    metadata = interpret(theme)
-    # The literal theme works better for Audius search than appending "music".
-    queries = metadata['search_queries'] if settings.OPENAI_API_KEY else [theme]
-    found = {}
-    for query in queries:
-        for track in map(parse_track, search(query)):
-            if track:
-                found.setdefault(track.id, track)
-    tracks, total = [], 0
-    for track in found.values():
-        if total + track.duration_seconds > minutes * 60:
-            continue
-        tracks.append(track.as_json())
-        total += track.duration_seconds
-    return {**metadata, 'id': str(uuid.uuid4()), 'theme': theme, 'tracks': tracks,
-            'total_seconds': total, 'provider': 'audius'}

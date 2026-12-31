@@ -14,7 +14,7 @@ ALLOWED_HOSTS = [h for h in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0
 
 INSTALLED_APPS = [
     'django.contrib.staticfiles',
-    'apps.assistant',
+    'apps.discovery',
 ]
 
 MIDDLEWARE = [
