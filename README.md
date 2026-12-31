@@ -17,7 +17,7 @@ Describe a mood, choose 30 or 60 minutes, and Spindle builds a playable mix on a
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     Browser[Browser player] -->|POST /api/discover| Limit
 
     subgraph Django
