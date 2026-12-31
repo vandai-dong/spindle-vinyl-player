@@ -1,6 +1,9 @@
 """Thin wrapper around the OpenAI client so everything above it stays testable."""
 from django.conf import settings
 
+# Fail fast without retries: callers have a fallback, and Gunicorn stops a request after 30 seconds.
+TIMEOUT_SECONDS = 6
+
 _client = None
 
 
@@ -15,7 +18,7 @@ def get_client():
             raise AssistantUnavailable('OPENAI_API_KEY is not set')
         from openai import OpenAI
 
-        _client = OpenAI(api_key=settings.OPENAI_API_KEY)
+        _client = OpenAI(api_key=settings.OPENAI_API_KEY, timeout=TIMEOUT_SECONDS, max_retries=0)
     return _client
 
 

@@ -157,6 +157,10 @@ LOGOUT_REDIRECT_URL = 'login'
 EMAIL_BACKEND = os.getenv('DJANGO_EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.getenv('DJANGO_DEFAULT_FROM_EMAIL', 'no-reply@localhost')
 
+# Request header holding the visitor's IP address, for rate limiting. Only set this behind a proxy that
+# controls the header; otherwise visitors could fake it. Empty means use the connection's address.
+CLIENT_IP_HEADER = ''
+
 # Chatbot (OpenAI)
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
 YOUTUBE_API_KEY = os.getenv('YOUTUBE_API_KEY', '')

@@ -46,7 +46,7 @@ flowchart LR
 ## Known limitations
 
 - Mixes are not saved, and the deployed SQLite database is rebuilt on every restart.
-- Requests are limited per session, so clearing cookies resets the limit.
+- Requests are limited per IP address, so visitors on one shared network share a limit.
 - Very specific themes can return few or no tracks. The app shows the shorter length when a mix falls short.
 
 ## Run locally

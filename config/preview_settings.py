@@ -12,6 +12,8 @@ hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
 ALLOWED_HOSTS = [hostname] if hostname else ['localhost', '127.0.0.1']
 CSRF_TRUSTED_ORIGINS = [f'https://{hostname}'] if hostname else []
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Render sits behind Cloudflare, which sets this header and rejects requests that try to supply it.
+CLIENT_IP_HEADER = 'HTTP_CF_CONNECTING_IP'
 SECURE_HSTS_SECONDS = 60 * 60 * 24
 
 SILENCED_SYSTEM_CHECKS = [
