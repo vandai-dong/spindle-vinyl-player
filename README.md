@@ -31,9 +31,10 @@ flowchart LR
 | `apps/catalog` | Song and artist catalog, imports and recommendations |
 | `apps/accounts`, `apps/library` | Accounts, playlists and favorites (retired from public routes) |
 | `static/js/discovery.js` | Browser player |
+| `tests/player` | Browser tests for the player |
 | `config` | Settings and URLs |
 
-**Stack:** Python 3.14, Django 5.2, JavaScript, SQLite, pytest, GitHub Actions, Render
+**Stack:** Python 3.14, Django 5.2, JavaScript, SQLite, pytest, Playwright, GitHub Actions, Render
 
 ## Design decisions
 
@@ -47,7 +48,6 @@ flowchart LR
 - Mixes are not saved, and the deployed SQLite database is rebuilt on every restart.
 - Requests are limited per session, so clearing cookies resets the limit.
 - Very specific themes can return few or no tracks. The app shows the shorter length when a mix falls short.
-- The browser player has no automated tests yet.
 
 ## Run locally
 
@@ -77,6 +77,15 @@ pytest
 ruff check .
 python manage.py makemigrations --check --dry-run
 ```
+
+The player has browser tests, which need Node.js 20+ and Google Chrome:
+
+```sh
+npm ci
+npm test
+```
+
+They click through the real page and play real audio elements. Only the audio files and most discovery responses are simulated, so they need no network access or API keys.
 
 CI runs these on every push and pull request, and also runs Django's deployment checks against the production settings.
 

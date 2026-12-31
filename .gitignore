@@ -10,3 +10,6 @@ staticfiles/
 .pytest_cache/
 .ruff_cache/
 media/
+node_modules/
+test-results/
+playwright-report/
