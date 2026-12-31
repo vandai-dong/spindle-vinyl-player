@@ -1,14 +1,57 @@
 # Spindle
 
-Spindle builds an anonymous music mix from a theme and a target length of 30 or 60 minutes. Describe a mood, genre, artist or activity and listen to matching Audius tracks. No account is required.
+[![CI](https://github.com/vandai-dong/spindle-vinyl-player/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/vandai-dong/spindle-vinyl-player/actions/workflows/ci.yml)
 
-Mixes are not saved. Durations are approximate because tracks are not split; when too few tracks match, the app shows the shorter length.
+Describe a mood, choose 30 or 60 minutes, and Spindle builds a playable mix on a virtual turntable. No account is required.
 
-Search results and audio streams come from Audius. Spindle is independent and is not affiliated with Audius.
+**[Try the live demo](https://spindle-preview-base.onrender.com/)**. It runs on a free instance that sleeps when idle, so the first load can take up to a minute.
+
+![Spindle playing a mix for the theme "rainy night"](docs/images/spindle-mix.png)
+
+## What it does
+
+- Finds streamable [Audius](https://audius.co) tracks for a theme and fits them within the chosen length
+- Optionally uses OpenAI to turn a theme into better searches, and falls back to the original theme if that fails
+- Plays the mix in the browser with previous, next and shuffle, skipping tracks that fail to load
+
+## How it works
+
+```mermaid
+flowchart LR
+    Browser[Browser player] -->|POST /api/discover| Django
+    Django -.->|optional: interpret theme| OpenAI
+    Django -->|search tracks| Audius[Audius API]
+    Django -->|mix as JSON| Browser
+    Browser -->|stream audio| Audius
+```
+
+| Path | Purpose |
+|---|---|
+| `apps/assistant` | Theme interpretation, Audius search and the discovery endpoint |
+| `apps/catalog` | Song and artist catalog, imports and recommendations |
+| `apps/accounts`, `apps/library` | Accounts, playlists and favorites (retired from public routes) |
+| `static/js/discovery.js` | Browser player |
+| `config` | Settings and URLs |
+
+**Stack:** Python 3.14, Django 5.2, JavaScript, SQLite, pytest, GitHub Actions, Render
+
+## Design decisions
+
+- **Audio streams directly from Audius to the browser.** The server handles only search and selection, so it carries no audio traffic.
+- **AI is optional.** Without an OpenAI key, or if a request fails, the original theme is used as the search.
+- **Audius responses are treated as untrusted.** Track IDs and durations are validated, and gated or unavailable tracks are removed before they reach the player.
+- **Accounts were retired from the public site** so that a visitor can start listening straight away. The code and its tests remain, using a test-only URL configuration.
+
+## Known limitations
+
+- Mixes are not saved, and the deployed SQLite database is rebuilt on every restart.
+- Requests are limited per session, so clearing cookies resets the limit.
+- Very specific themes can return few or no tracks. The app shows the shorter length when a mix falls short.
+- The browser player has no automated tests yet.
 
 ## Run locally
 
-Requires Python 3.12+.
+Requires Python 3.14.
 
 ```sh
 python3 -m venv .venv
@@ -19,19 +62,30 @@ python manage.py import_songs
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/.
+Open http://127.0.0.1:8000/. No API keys are needed. To change the defaults, copy `.env.example` to `.env`:
 
-Audius public search and streaming work without a key at the time of testing; optionally set `AUDIUS_API_KEY` in `.env` for search requests. Set `OPENAI_API_KEY` to interpret themes with the existing AI integration; otherwise the original theme is used as a search query. Enter a theme, choose a length and select a track. Playback uses the browser audio player. Some tracks may be unavailable or restricted by their creators.
+| Variable | Effect |
+|---|---|
+| `OPENAI_API_KEY` | Interprets themes with OpenAI |
+| `AUDIUS_API_KEY` | Sends a key with Audius searches |
+| `AUDIUS_DEMO=true` | Shows a fictional, non-playable mix for UI work (debug mode only) |
 
-Set `AUDIUS_DEMO=true` and `DJANGO_DEBUG=true` to show a clearly labeled, fictional demo mix for UI testing. Demo tracks cannot be played. Demo mode is disabled when debug mode is off.
+## Checks
 
-## Development
+```sh
+pytest
+ruff check .
+python manage.py makemigrations --check --dry-run
+```
 
-Run `pytest`, `ruff check .`, and `python manage.py makemigrations --check --dry-run`. Legacy account and library code and records remain in the database but their public routes are retired. Historical tests run against a test-only URL configuration; new tests use the public configuration.
-
-The Django admin remains available separately at `/admin/`. Set a real `DJANGO_SECRET_KEY` and suitable `DJANGO_ALLOWED_HOSTS` for deployment.
-
+CI runs these on every push and pull request, and also runs Django's deployment checks against the production settings.
 
 ## Deployment
 
-The production service is available at [spindle-preview-base.onrender.com](https://spindle-preview-base.onrender.com/) after the Render Blueprint is first provisioned. Render deploys every commit pushed to `master` automatically.
+Render deploys every commit pushed to `master`, as defined in [`render.yaml`](render.yaml). Pull requests can get their own preview; see [preview deployments](docs/preview-deployments.md).
+
+To deploy elsewhere, set `DJANGO_DEBUG=false`, a real `DJANGO_SECRET_KEY` and suitable `DJANGO_ALLOWED_HOSTS`. The Django admin is at `/admin/`.
+
+---
+
+Spindle is independent and is not affiliated with Audius.
